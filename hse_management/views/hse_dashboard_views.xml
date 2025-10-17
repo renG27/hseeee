@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hse_dashboard_action" model="ir.actions.server">
+        <field name="name">Dashboard</field>
+        <field name="model_id" ref="model_hse_corrective_action"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_hse_dashboard()</field>
+    </record>
+
+    <menuitem
+        id="hse_management_menu_dashboard"
+        name="Dashboard"
+        parent="hse_management_menu_root"
+        action="hse_dashboard_action"
+        sequence="1"/>
+
+    <record id="hse_dashboard_view_form" model="ir.ui.view">
+        <field name="name">hse.dashboard.form.view</field>
+        <field name="model">hse.corrective.action</field>
+        <field name="arch" type="xml">
+            <form string="Dashboard" create="false" edit="false" delete="false">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button type="object" name="action_open_kiosk_reports" class="oe_stat_button" icon="fa-file-text-o">
+                            <field name="kpi_kiosk_reports_count" widget="statinfo" string="Laporan Kios"/>
+                        </button>
+                        <button type="object" name="action_open_open_actions" class="oe_stat_button" icon="fa-tasks">
+                            <field name="kpi_open_actions_count" widget="statinfo" string="Tindakan Terbuka"/>
+                        </button>
+                        <button type="object" name="action_open_overdue_actions" class="oe_stat_button" icon="fa-calendar-times-o" options="{'label_field': 'overdue'}">
+                            <field name="kpi_overdue_actions_count" widget="statinfo" string="Terlambat"/>
+                        </button>
+                    </div>
+                    <h1>Dashboard Operasional K3</h1>
+                    <group/>
+                    <group/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

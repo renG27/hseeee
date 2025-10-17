@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_hse_inspection_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Laporan Hasil Inspeksi K3</h2>
+                        <p><strong>Nomor Inspeksi:</strong> <span t-field="doc.name"/></p>
+
+                        <div class="row mt32 mb32">
+                            <div class="col-6">
+                                <strong>Lokasi:</strong>
+                                <p t-field="doc.location_id.name"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Tanggal Mulai:</strong>
+                                <p t-field="doc.date_start" t-options='{"format": "dd MMMM yyyy, HH:mm"}'/>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-6">
+                                <strong>Petugas Inspeksi:</strong>
+                                <p><span t-esc="', '.join(doc.inspector_ids.mapped('name'))"/></p>
+                            </div>
+                             <div class="col-6">
+                                <strong>Template Checklist:</strong>
+                                <p t-field="doc.checklist_template_id.name"/>
+                            </div>
+                        </div>
+
+                        <h3 class="mt-4">Hasil Pengecekan</h3>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th style="width: 5%;">No.</th>
+                                    <th>Poin Pengecekan</th>
+                                    <th style="width: 15%;">Hasil</th>
+                                    <th>Catatan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="doc.line_ids" t-as="line">
+                                    <tr>
+                                        <td><span t-esc="line_index + 1"/></td>
+                                        <td><span t-field="line.name"/></td>
+                                        <td>
+                                            <span t-if="line.result == 'ok'">OK</span>
+                                            <span t-if="line.result == 'not_ok'" class="text-danger"><strong>Tidak OK</strong></span>
+                                            <span t-if="line.result == 'na'">N/A</span>
+                                        </td>
+                                        <td><span t-field="line.notes"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <h3 class="mt-4" t-if="doc.line_ids.filtered(lambda l: l.result == 'not_ok')">Detail Temuan n Foto Bukti</h3>
+                        <t t-set="temuan_no" t-value="1"/>
+                        <t t-foreach="doc.line_ids.filtered(lambda l: l.result == 'not_ok')" t-as="finding">
+                             <div class="mt-3" style="page-break-inside: avoid;">
+                                 <h5>Temuan <span t-esc="temuan_no"/>: <span t-field="finding.name"/></h5>
+                                 <p><strong>Catatan:</strong> <span t-field="finding.notes"/></p>
+                                 <div t-if="finding.attachment_ids">
+                                     <strong>Foto Bukti:</strong><br/>
+                                     <t t-foreach="finding.attachment_ids" t-as="att">
+                                         <t t-if="att.datas">
+                                            <img t-attf-src="data:{{att.mimetype}};base64,{{att.datas}}" style="max-height: 250px; margin: 5px; border: 1px solid #ddd;"/>
+                                         </t>
+                                     </t>
+                                 </div>
+                             </div>
+                             <t t-set="temuan_no" t-value="temuan_no + 1"/>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

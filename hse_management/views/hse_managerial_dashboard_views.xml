@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="hse_managerial_dashboard_action" model="ir.actions.server">
+            <field name="name">Dashboard Manajerial</field>
+            <field name="model_id" ref="model_hse_managerial_dashboard"/>
+            <field name="state">code</field>
+            <field name="code">action = model.open_dashboard()</field>
+        </record>
+
+        <menuitem
+            id="hse_management_menu_managerial_dashboard"
+            name="Dashboard Manajerial"
+            parent="hse_management_menu_root"
+            action="hse_managerial_dashboard_action"
+            sequence="2"
+            groups="hse_management.group_hse_manager"/>
+
+        <record id="hse_managerial_dashboard_view_form" model="ir.ui.view">
+            <field name="name">hse.managerial.dashboard.form.view</field>
+            <field name="model">hse.managerial.dashboard</field>
+            <field name="arch" type="xml">
+                <form string="Dashboard Manajerial" create="false" edit="false" delete="false">
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button class="oe_stat_button" icon="fa-clock-o">
+                                <field name="kpi_safe_man_hours" widget="statinfo" string="Jam Kerja Aman"/>
+                            </button>
+                            <button class="oe_stat_button" icon="fa-line-chart">
+                                <field name="kpi_ltifr" widget="statinfo" string="LTIFR"/>
+                            </button>
+                            <button class="oe_stat_button" icon="fa-area-chart">
+                                <field name="kpi_severity_rate" widget="statinfo" string="Severity Rate"/>
+                            </button>
+                        </div>
+                        <h1>Dashboard Manajerial K3</h1>
+                        <p>Analisa performa K3 perusahaan (data bulan ini).</p>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

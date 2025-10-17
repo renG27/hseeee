@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="hse_portal_template" name="Portal Laporan K3">
+        <t t-call="website.layout">
+            <div id="wrap" class="container my-5">
+                <h1>Portal Laporan K3</h1>
+                <p>Lihat kondisi tidak aman? Laporkan di sini!</p>
+                <hr/>
+                
+                <div id="step1">
+                    <h3>Langkah 1: Pilih Nama Anda</h3>
+                    <div class="form-group">
+                        <label for="employee_select">Nama Karyawan</label>
+                        <select id="employee_select" class="form-control">
+                            <option value="">Pilih nama...</option>
+                            <t t-foreach="employees" t-as="emp">
+                                <option t-att-value="emp.id"><t t-esc="emp.name"/></option>
+                            </t>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="step2" style="display: none;">
+                    <h3>Langkah 2: Verifikasi Diri</h3>
+                    <p>Untuk melanjutkan, silakan masukkan tanggal lahir Anda.</p>
+                    <div class="form-group">
+                        <label for="dob_input">Tanggal Lahir (Format: DDMMYYYY, contoh: 17081945)</label>
+                        <input type="text" id="dob_input" class="form-control" placeholder="DDMMYYYY"/>
+                        <button id="verify_btn" class="btn btn-primary mt-2">Verifikasi</button>
+                        <div id="verify_error" class="alert alert-danger mt-2" style="display: none;"></div>
+                    </div>
+                </div>
+
+                <div id="step3" style="display: none;">
+                    <h3>Langkah 3: Detail Laporan</h3>
+                    <form action="/portal-k3/submit" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" id="form_employee_id" name="employee_id"/>
+                        <div class="form-group">
+                            <label>Nama Pelapor</label>
+                            <input type="text" id="form_employee_name" class="form-control" readonly="1"/>
+                        </div>
+                        <div class="form-group mt-2">
+                            <label for="location_select">Lokasi Temuan</label>
+                            <select id="location_select" name="location_id" class="form-control" required="1">
+                                <option value="">Pilih lokasi...</option>
+                                <t t-foreach="locations" t-as="loc">
+                                    <option t-att-value="loc.id"><t t-esc="loc.name"/></option>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="form-group mt-2">
+                            <label for="description_input">Deskripsi Potensi Bahaya</label>
+                            <textarea id="description_input" name="description" class="form-control" rows="4" required="1"></textarea>
+                        </div>
+                        <div class="form-group mt-2">
+                            <label for="attachment_input">Upload Foto (Opsional)</label>
+                            <input type="file" id="attachment_input" name="attachment" class="form-control" accept="image/*"/>
+                        </div>
+                        <button type="submit" class="btn btn-success mt-3">Kirim Laporan</button>
+                    </form>
+                </div>
+
+                <script type="text/javascript">
+                    odoo.define('hse_management.portal_form', function (require) {
+                        'use strict';
+                        var publicWidget = require('web.public.widget');
+                        
+                        publicWidget.registry.HsePortalForm = publicWidget.Widget.extend({
+                            selector: '#wrap',
+                            events: {
+                                'change #employee_select': '_onEmployeeChange',
+                                'click #verify_btn': '_onVerifyClick',
+                            },
+                            _onEmployeeChange: function (ev) {
+                                if ($(ev.currentTarget).val()) {
+                                    $('#step2').show();
+                                } else {
+                                    $('#step2').hide();
+                                }
+                            },
+                            _onVerifyClick: function (ev) {
+                                var self = this;
+                                var employee_id = $('#employee_select').val();
+                                var dob = $('#dob_input').val();
+                                this._rpc({
+                                    route: '/portal-k3/verify',
+                                    params: { 'employee_id': employee_id, 'dob': dob },
+                                }).then(function(result) {
+                                    if (result.success) {
+                                        $('#step1').hide();
+                                        $('#step2').hide();
+                                        $('#step3').show();
+                                        $('#form_employee_id').val(employee_id);
+                                        $('#form_employee_name').val($('#employee_select option:selected').text());
+                                    } else {
+                                        $('#verify_error').text(result.message || 'Verifikasi Gagal.').show();
+                                    }
+                                });
+                            },
+                        });
+                    });
+                </script>
+            </div>
+        </t>
+    </template>
+    
+    <template id="hse_portal_thankyou_template" name="Terima Kasih - Portal K3">
+        <t t-call="website.layout">
+            <div id="wrap" class="container my-5">
+                <div class="alert alert-success">
+                    <h1>Terima Kasih!</h1>
+                    <p>Laporan Anda telah berhasil dikirim. Tim K3 akan segera menindaklanjutinya.</p>
+                    <a href="/portal-k3" class="btn btn-primary">Buat Laporan Lagi</a>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hse_inspection_view_tree" model="ir.ui.view">
+        <field name="name">hse.inspection.view.tree</field>
+        <field name="model">hse.inspection</field>
+        <field name="arch" type="xml">
+            <tree string="Inspeksi K3" decoration-warning="state=='draft'" decoration-info="state=='in_progress'">
+                <field name="name"/>
+                <field name="location_id"/>
+                <field name="checklist_template_id"/>
+                <field name="date_start"/>
+                <field name="finding_count" string="Temuan"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="hse_inspection_view_form" model="ir.ui.view">
+        <field name="name">hse.inspection.view.form</field>
+        <field name="model">hse.inspection</field>
+        <field name="arch" type="xml">
+            <form string="Inspeksi K3">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_findings" type="object" class="oe_stat_button" icon="fa-exclamation-triangle">
+                            <field name="finding_count" widget="statinfo" string="Temuan"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="location_id"/>
+                            <field name="checklist_template_id" context="{'default_active':True}"/>
+                            <field name="inspector_ids" widget="many2many_tags"/>
+                        </group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Hasil Pengecekan" name="inspection_lines">
+                            <field name="line_ids" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name" readonly="1"/>
+                                    <field name="category_id" readonly="1"/>
+                                    <field name="result"/>
+                                    <field name="notes"/>
+                                    <field name="attachment_ids" widget="many2many_binary" string="Foto"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="hse_inspection_action" model="ir.actions.act_window">
+        <field name="name">Inspeksi K3</field>
+        <field name="res_model">hse.inspection</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem
+        id="hse_inspection_menu"
+        name="Inspeksi K3"
+        action="hse_inspection_action"
+        parent="hse_management_menu_root"
+        sequence="40"/>
+</odoo>

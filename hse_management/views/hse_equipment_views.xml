@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="hse_equipment_type_view_tree" model="ir.ui.view">
+        <field name="name">hse.equipment.type.view.tree</field>
+        <field name="model">hse.equipment.type</field>
+        <field name="arch" type="xml">
+            <tree string="Jenis Peralatan" editable="bottom">
+                <field name="name"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="hse_equipment_type_action" model="ir.actions.act_window">
+        <field name="name">Jenis Peralatan</field>
+        <field name="res_model">hse.equipment.type</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <record id="hse_equipment_view_tree" model="ir.ui.view">
+        <field name="name">hse.equipment.view.tree</field>
+        <field name="model">hse.equipment</field>
+        <field name="arch" type="xml">
+            <tree string="Peralatan K3" decoration-danger="next_inspection_date and next_inspection_date &lt; context_today().strftime('%Y-%m-%d')">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="equipment_type_id"/>
+                <field name="location_id"/>
+                <field name="last_inspection_date"/>
+                <field name="next_inspection_date"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="hse_equipment_view_form" model="ir.ui.view">
+        <field name="name">hse.equipment.view.form</field>
+        <field name="model">hse.equipment</field>
+        <field name="arch" type="xml">
+            <form string="Peralatan K3">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="code" placeholder="Kode Aset, e.g. APAR-01"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="equipment_type_id"/>
+                            <field name="location_id"/>
+                            <field name="location_detail"/>
+                        </group>
+                        <group>
+                            <field name="pic_id"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Detail n Jadwal" name="details">
+                            <group>
+                                <group string="Informasi Aset">
+                                    <field name="purchase_date"/>
+                                    <field name="expiry_date"/>
+                                </group>
+                                <group string="Penjadwalan Inspeksi">
+                                    <label for="inspection_interval" string="Interval"/>
+                                    <div class="o_row">
+                                        <field name="inspection_interval"/>
+                                        <field name="inspection_unit"/>
+                                    </div>
+                                    <field name="last_inspection_date"/>
+                                    <field name="next_inspection_date" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="hse_equipment_action" model="ir.actions.act_window">
+        <field name="name">Peralatan</field>
+        <field name="res_model">hse.equipment</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem
+        id="hse_management_menu_asset"
+        name="Aset K3"
+        parent="hse_management_menu_root"
+        sequence="20"/>
+
+    <menuitem
+        id="hse_equipment_menu"
+        name="Peralatan"
+        action="hse_equipment_action"
+        parent="hse_management_menu_asset"
+        sequence="10"/>
+    
+    <menuitem
+        id="hse_equipment_type_menu"
+        name="Jenis Peralatan"
+        action="hse_equipment_type_action"
+        parent="hse_management_menu_configuration"
+        sequence="20"/>
+        
+</odoo>

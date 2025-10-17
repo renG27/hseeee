@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hse_injury_type_action" model="ir.actions.act_window">
+        <field name="name">Jenis Cedera</field>
+        <field name="res_model">hse.injury.type</field>
+        <field name="view_mode">tree</field>
+    </record>
+    <record id="hse_body_part_action" model="ir.actions.act_window">
+        <field name="name">Bagian Tubuh</field>
+        <field name="res_model">hse.body.part</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <record id="hse_accident_view_tree" model="ir.ui.view">
+        <field name="name">hse.accident.view.tree</field>
+        <field name="model">hse.accident</field>
+        <field name="arch" type="xml">
+            <tree string="Laporan Insiden" decoration-warning="state=='draft'" decoration-info="state=='investigation'">
+                <field name="name"/>
+                <field name="incident_date"/>
+                <field name="incident_type"/>
+                <field name="location_id"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="hse_accident_view_form" model="ir.ui.view">
+        <field name="name">hse.accident.view.form</field>
+        <field name="model">hse.accident</field>
+        <field name="arch" type="xml">
+            <form string="Laporan Insiden">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,investigation,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="incident_type"/>
+                            <field name="incident_date"/>
+                        </group>
+                        <group>
+                            <field name="location_id"/>
+                            <field name="location_detail"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Detail Insiden" name="details">
+                            <group>
+                                <field name="description"/>
+                                <field name="immediate_action"/>
+                            </group>
+                        </page>
+                        <page string="Dampak n Keterlibatan" name="impact">
+                             <group>
+                                <group string="Dampak Cedera">
+                                    <field name="injury_type_id"/>
+                                    <field name="body_part_id"/>
+                                    <field name="lost_work_days"/>
+                                </group>
+                                <group string="Pihak Terlibat">
+                                    <field name="involved_employee_ids" widget="many2many_tags"/>
+                                    <field name="witness_ids" widget="many2many_tags"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Investigasi" name="investigation">
+                            <field name="root_cause_analysis"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="hse_accident_action" model="ir.actions.act_window">
+        <field name="name">Laporan Insiden</field>
+        <field name="res_model">hse.accident</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem
+        id="hse_accident_menu"
+        name="Laporan Insiden"
+        action="hse_accident_action"
+        parent="hse_management_menu_root"
+        sequence="30"/>
+
+    <menuitem
+        id="hse_injury_type_menu"
+        name="Jenis Cedera"
+        action="hse_injury_type_action"
+        parent="hse_management_menu_configuration"
+        sequence="30"/>
+
+    <menuitem
+        id="hse_body_part_menu"
+        name="Bagian Tubuh"
+        action="hse_body_part_action"
+        parent="hse_management_menu_configuration"
+        sequence="40"/>
+</odoo>

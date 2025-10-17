@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="hse_corrective_action_view_kanban" model="ir.ui.view">
+        <field name="name">hse.corrective.action.view.kanban</field>
+        <field name="model">hse.corrective.action</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_mobile">
+                <field name="state"/>
+                <field name="pic_id"/>
+                <field name="date_deadline"/>
+                <field name="risk_level"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_global_click">
+                            <div class="oe_kanban_details">
+                                <strong><field name="name"/></strong>
+                                <div><field name="description" widget="text_emojis"/></div>
+                                <div class="text-muted mt-2">
+                                    <span t-if="record.pic_id.value"><i class="fa fa-user"/> <field name="pic_id"/></span>
+                                    <span t-if="record.date_deadline.value" class="float-end"><i class="fa fa-clock-o"/> <field name="date_deadline"/></span>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="hse_corrective_action_view_tree" model="ir.ui.view">
+        <field name="name">hse.corrective.action.view.tree</field>
+        <field name="model">hse.corrective.action</field>
+        <field name="arch" type="xml">
+            <tree string="Tindakan Perbaikan" decoration-danger="date_deadline and date_deadline &lt; context_today().strftime('%Y-%m-%d') and state != 'done'">
+                <field name="name"/>
+                <field name="description"/>
+                <field name="repair_type"/>
+                <field name="pic_id"/>
+                <field name="partner_id"/>
+                <field name="date_deadline"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="hse_corrective_action_view_form" model="ir.ui.view">
+        <field name="name">hse.corrective.action.view.form</field>
+        <field name="model">hse.corrective.action</field>
+        <field name="arch" type="xml">
+            <form string="Tindakan Perbaikan">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="new,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="description"/>
+                            <field name="location_id"/>
+                            <field name="risk_level"/>
+                        </group>
+                        <group>
+                             <field name="date_deadline"/>
+                             <field name="date_closed" readonly="1"/>
+                        </group>
+                    </group>
+                    
+                    <group>
+                        <group>
+                            <field name="repair_type"/>
+                             <field name="pic_id" string="PIC (Internal)" attrs="{'invisible': [('repair_type', '=', 'external')], 'required': [('repair_type', '=', 'internal')]}"/>
+                        </group>
+                        <group name="external_details" attrs="{'invisible': [('repair_type', '!=', 'external')]}">
+                            <field name="partner_id" string="Vendor/Pihak Ketiga" attrs="{'required': [('repair_type', '=', 'external')]}"/>
+                            <field name="external_type" attrs="{'required': [('repair_type', '=', 'external')]}"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Rincian Biaya" name="cost_lines">
+                           <field name="cost_line_ids">
+                                <tree editable="bottom">
+                                    <field name="cost_type"/>
+                                    <field name="product_id"
+                                        attrs="{'invisible': [('cost_type', '!=', 'sparepart')], 'required': [('cost_type', '=', 'sparepart')]}"/>
+                                    <field name="qty"
+                                        attrs="{'invisible': [('cost_type', '!=', 'sparepart')]}"/>
+                                    <field name="description"/>
+                                    <field name="amount"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </tree>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="total_cost"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="hse_corrective_action_action" model="ir.actions.act_window">
+        <field name="name">Tindakan Perbaikan</field>
+        <field name="res_model">hse.corrective.action</field>
+        <field name="view_mode">kanban,tree,form</field>
+    </record>
+
+    <menuitem
+        id="hse_corrective_action_menu"
+        name="Tindakan Perbaikan"
+        action="hse_corrective_action_action"
+        parent="hse_management_menu_root"
+        sequence="50"/>
+
+</odoo>
